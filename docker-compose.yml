@@ -1,0 +1,29 @@
+# Projeto 39 — Gerador de QR Codes Personalizados
+# Uso: docker compose up --build
+#   Front-end (Nginx): http://localhost:8080
+#   Back-end  (FastAPI): http://localhost:8000  (docs em /docs)
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+      # Arquivo JSON de persistência dentro do container (padrão: /app/data/qrcodes.json)
+      # DATA_FILE: /app/data/qrcodes.json
+      SSE_MAX_EVENTOS: 30
+      CORS_ORIGINS: "*"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # URL pública da API vista pelo NAVEGADOR (não pelo container)
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
